@@ -1,0 +1,18 @@
+{#
+  The install snippet a site owner pastes into <head>, as plain text.
+  Canonical source: docs/embed-snippet.md. A test compares the two.
+
+  The inline script sets Google's "denied" default for the page view where the
+  loader cannot be fetched. The loader sets the same values again, and like the
+  loader it also pushes to `dataLayer` when the site renamed its own.
+
+  Show it with |e('html') and put it in a script with |e('js').
+#}
+{% macro code(base_url, website_key, data_layer) -%}
+{% set renamed = data_layer|default('') matches '/^[A-Za-z_$][A-Za-z0-9_$]*$/D' and data_layer != 'dataLayer' -%}
+<script>(function(n){function g(){for(var i=0;i<n.length;i++)(window[n[i]]=window[n[i]]||[]).push(arguments)}g("consent","default",{ad_storage:"denied",ad_user_data:"denied",ad_personalization:"denied",analytics_storage:"denied",functionality_storage:"denied",personalization_storage:"denied",security_storage:"granted",wait_for_update:500})})([{% if renamed %}"{{ data_layer }}",{% endif %}"dataLayer"]);</script>
+<script src="{{ base_url }}/c/consent.js"
+    data-key="{{ website_key }}"{% if renamed %}
+
+    data-dl="{{ data_layer }}"{% endif %}></script>
+{%- endmacro %}
